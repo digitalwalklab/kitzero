@@ -584,21 +584,40 @@ const jsonLd = {
           } catch {}
         }
 
-        // Native Android back button support inside Capacitor
+        // Native Android routing (MPA /dir/ -> /dir/index.html) & back button inside Capacitor
         const cap = window.Capacitor;
-        if (cap?.isNativePlatform?.() && cap.Plugins?.App?.addListener) {
-          cap.Plugins.App.addListener('backButton', ({ canGoBack }) => {
-            if (mobileDrawer && !mobileDrawer.hidden) {
-              setMobileDrawer(false);
-              return;
-            }
-            const isHome = location.pathname === '/' || location.pathname === '/en/';
-            if (!isHome && canGoBack) {
-              window.history.back();
-            } else {
-              cap.Plugins.App.exitApp();
+        if (cap?.isNativePlatform?.()) {
+          document.addEventListener('click', (e) => {
+            const target = e.target;
+            const a = target && target.closest ? target.closest('a[href]') : null;
+            if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+            const rawHref = a.getAttribute('href') || '';
+            if (!rawHref.startsWith('/')) return;
+            const url = new URL(rawHref, location.origin);
+            if (url.pathname.endsWith('/')) {
+              e.preventDefault();
+              location.href = `${url.pathname}index.html${url.search}${url.hash}`;
             }
           });
+
+          if (cap.Plugins?.App?.addListener) {
+            cap.Plugins.App.addListener('backButton', ({ canGoBack }) => {
+              if (mobileDrawer && !mobileDrawer.hidden) {
+                setMobileDrawer(false);
+                return;
+              }
+              const isHome =
+                location.pathname === '/' ||
+                location.pathname === '/index.html' ||
+                location.pathname === '/en/' ||
+                location.pathname === '/en/index.html';
+              if (!isHome && canGoBack) {
+                window.history.back();
+              } else {
+                cap.Plugins.App.exitApp();
+              }
+            });
+          }
         }
 
         // PWA Service Worker registration (Web only, not needed inside bundled Capacitor app)
