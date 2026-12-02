@@ -203,7 +203,21 @@ export function extensionFromMime(mime: string): string {
   return 'jpg';
 }
 
+function isNativeCapacitor(): boolean {
+  const cap = (globalThis as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  return Boolean(cap?.isNativePlatform?.());
+}
+
 export function triggerDownload(blob: Blob, filename: string): void {
+  if (isNativeCapacitor()) {
+    void import('./native-bridge')
+      .then(({ saveAndShareBlobNative }) => saveAndShareBlobNative(blob, filename))
+      .catch(() => {
+        showToast('파일 저장 중 오류가 발생했습니다.', 'warn');
+      });
+    return;
+  }
+
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
