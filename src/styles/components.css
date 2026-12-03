@@ -6,6 +6,10 @@
   align-items: start;
 }
 
+.workspace-grid > * {
+  min-width: 0;
+}
+
 .panel {
   padding: 20px;
 }
@@ -47,6 +51,12 @@
   font-weight: 600;
   color: var(--ink);
   margin-bottom: 6px;
+}
+
+.field label.checkbox-card {
+  align-items: flex-start;
+  justify-content: flex-start;
+  margin-bottom: 0;
 }
 
 .field select,
@@ -794,6 +804,7 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.8rem;
   line-height: 1.55;
+  max-width: 100%;
   overflow-x: auto;
   white-space: pre;
 }
@@ -993,7 +1004,7 @@
   }
 
   .workspace-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1048,11 +1059,11 @@
   .hub-grid,
   .trust-grid,
   .tool-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .stats-bar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .file-item {
